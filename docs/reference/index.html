@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | rspec-risky</title>
+  <meta name="description" content="Runtime risky-test detection for RSpec: reports tests with no expectations or unexpected output.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">rspec-risky</a>
+    <a href="https://github.com/ydah/rspec-risky">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#installation">Installation</a>
+<a href="#minitest">Minitest</a>
+<a href="#evaluation-tasks">Evaluation Tasks</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/rspec-risky#readme">rspec-risky README on main</a>. Check the <a href="https://rubygems.org/gems/rspec-risky">published version</a> for release availability.</p>
+<h2 id="installation">Installation</h2>
+<p>Add the gem to your Gemfile:</p>
+<pre><code class="language-ruby">gem &quot;rspec-risky&quot;
+</code></pre>
+<p>Then require and configure it from your spec helper:</p>
+<pre><code class="language-ruby">require &quot;rspec/risky&quot;
+
+RSpec.configure do |config|
+  RSpec::Risky.configure(config) do |risky|
+    risky.rules = %i[unknown_test redundant_print]
+    risky.unknown_test.severity = :risky
+    risky.unknown_test.count_mocks = true
+    risky.unknown_test.adapters &lt;&lt; -&gt;(_example) { 0 }
+    risky.redundant_print.severity = :risky
+    risky.redundant_print.capture = :both
+    risky.redundant_print.allow_warn = false
+    risky.redundant_print.strict = false
+    risky.redundant_print.capture_loggers = false
+  end
+end
+</code></pre>
+<p>You can also require <code>rspec/risky/autorun</code> to install the default configuration.</p>
+<p>Use the formatter when you want risky examples to appear as <code>R</code> in progress output:</p>
+<pre><code class="language-sh">bundle exec rspec --require rspec/risky/autorun --format RSpec::Risky::Formatter
+</code></pre>
+<p>To use <code>--risky-exit-code</code>, use the wrapper executable or preload the gem before RSpec parses options:</p>
+<pre><code class="language-sh">ruby -S rspec-risky --risky-exit-code 7 --format RSpec::Risky::Formatter
+ruby -rrspec/risky/autorun -S rspec --risky-exit-code 7 --format RSpec::Risky::Formatter
+</code></pre>
+<p>Use <code>RSpec::Risky::JsonFormatter</code> to emit machine-readable verdicts:</p>
+<pre><code class="language-sh">bundle exec rspec --require rspec/risky/autorun --format RSpec::Risky::JsonFormatter
+</code></pre>
+<p>Use <code>RSpec::Risky::JsonEventFormatter</code> to emit newline-delimited verdict events:</p>
+<pre><code class="language-sh">bundle exec rspec --require rspec/risky/autorun --format RSpec::Risky::JsonEventFormatter
+</code></pre>
+<p>Intentional smoke tests can opt out per example:</p>
+<pre><code class="language-ruby">it &quot;boots&quot;, risky: { allow: [:unknown_test] } do
+  App.boot!
+end
+</code></pre>
+<p>Output that is explicitly asserted with RSpec's <code>output</code> matcher is not reported:</p>
+<pre><code class="language-ruby">it { expect { task.run }.to output(/done/).to_stdout }
+</code></pre>
+<p>Custom expectation libraries can call <code>RSpec::Risky.record_expectation</code> when they run a check.</p>
+<h2 id="minitest">Minitest</h2>
+<p>Require the plugin from a Minitest suite:</p>
+<pre><code class="language-ruby">require &quot;minitest/autorun&quot;
+require &quot;minitest/risky_plugin&quot;
+</code></pre>
+<p>Use <code>--risky-fail</code> to fail the process for risky Minitest results. Use <code>--risky-allow-warn</code> to ignore <code>Kernel#warn</code> output.</p>
+<h2 id="evaluation-tasks">Evaluation Tasks</h2>
+<p>The gem includes local evaluation helpers:</p>
+<pre><code class="language-sh">bundle exec rake risky:static[spec]
+bundle exec rake risky:compare[static.json,dynamic.json]
+bundle exec rake risky:label[dynamic.json]
+bundle exec rake risky:precision[labels.json]
+bundle exec rake risky:study[dynamic.json,mutation.json]
+</code></pre>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/rspec-risky">RubyGems</a>
+  <a href="https://github.com/ydah/rspec-risky#readme">README</a>
+  <a href="https://github.com/ydah/rspec-risky/issues">Issues</a>
+</footer>
+</body>
+</html>
